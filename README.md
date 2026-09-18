@@ -59,7 +59,11 @@ The extension will be installed in Vicinae's extension directory.
 
 Bash, zsh (including extended history) and fish history files are detected automatically from `$HISTFILE`, `~/.zsh_history`, `~/.bash_history` and fish's default location. Set the **History File** command preference to read a different file. Use the dropdown to change the minimum number of uses (default: 2). Commands you already saved are hidden, as are bare `cd`, `ls`, `clear` and similar.
 
-> Shell history often contains passwords and tokens typed inline. Review each command before importing it. The extension only reads the history file; nothing is uploaded.
+Commands that appear to contain a literal secret are left out, and a toast tells you how many. This covers `export TOKEN=...`-style assignments (including fish's `set -x`), `--password`/`--token` flags, `Authorization` headers, URLs with embedded credentials, `curl -u user:pass`, `sshpass -p`, and well-known token formats such as GitHub, GitLab, Slack, AWS, OpenAI and JWT tokens. Values that only reference another variable or command, like `export TOKEN=$(pass show token)`, are kept.
+
+> The secret filter is a heuristic, not a guarantee. Review each command before importing it. The extension only reads the history file; nothing is uploaded.
+
+To keep secrets out of your history in the first place, see [Keeping secrets out of shell history](#keeping-secrets-out-of-shell-history).
 
 ### Use a Command
 
@@ -76,6 +80,20 @@ Bash, zsh (including extended history) and fish history files are detected autom
 - Submit to paste/copy/run the final command
 
 Pasting, copying or running a command updates its last used time and use count, which drive the sort order.
+
+### Keeping secrets out of shell history
+
+- In zsh, `setopt HIST_IGNORE_SPACE` skips commands that start with a space.
+- A `zshaddhistory` hook can skip matching commands automatically. Returning `2` keeps the line in the current session but never writes it to the history file:
+  ```zsh
+  zshaddhistory() {
+    [[ $1 == *(TOKEN|SECRET|PASSWORD|PASSWD|API_KEY|APIKEY)*=* ]] && return 2
+    return 0
+  }
+  ```
+- Avoid typing secrets at all: use `read -rs TOKEN && export TOKEN`, load them from a password manager (`export TOKEN=$(pass show token)`), or keep them in a git-ignored env file loaded by direnv.
+- In this extension, use `{{token=@password}}` instead of storing a secret inside a command.
+- If a secret already reached your history, remove the line from the history file and rotate the secret.
 
 ## Variable Substitution
 

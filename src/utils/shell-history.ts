@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { looksLikeSecret } from './secrets';
 
 export interface HistoryEntry {
   command: string;
@@ -57,11 +58,18 @@ export function parseHistory(content: string): string[] {
   return entries.map((entry) => entry.trim()).filter((entry) => entry !== '');
 }
 
+export interface RankedHistory {
+  entries: HistoryEntry[];
+  /** Distinct commands left out because they appear to contain a secret. */
+  skippedSecrets: number;
+}
+
 /**
  * Groups identical commands and ranks them by how often they were run, then
- * by how recently. `commands` is ordered oldest first.
+ * by how recently. Commands that appear to contain secrets are left out.
+ * `commands` is ordered oldest first.
  */
-export function rankHistory(commands: string[]): HistoryEntry[] {
+export function rankHistory(commands: string[]): RankedHistory {
   const stats = new Map<string, { count: number; lastIndex: number }>();
 
   commands.forEach((command, index) => {
@@ -74,10 +82,17 @@ export function rankHistory(commands: string[]): HistoryEntry[] {
     }
   });
 
-  return [...stats.entries()]
-    .filter(([command]) => !TRIVIAL_COMMANDS.has(command))
-    .sort(([, a], [, b]) => b.count - a.count || b.lastIndex - a.lastIndex)
-    .map(([command, { count }]) => ({ command, count }));
+  const candidates = [...stats.entries()].filter(
+    ([command]) => !TRIVIAL_COMMANDS.has(command)
+  );
+  const safe = candidates.filter(([command]) => !looksLikeSecret(command));
+
+  return {
+    entries: safe
+      .sort(([, a], [, b]) => b.count - a.count || b.lastIndex - a.lastIndex)
+      .map(([command, { count }]) => ({ command, count })),
+    skippedSecrets: candidates.length - safe.length,
+  };
 }
 
 export function defaultHistoryFiles(

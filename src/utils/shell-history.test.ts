@@ -54,7 +54,7 @@ describe('rankHistory', () => {
       'docker ps',
       'git status',
     ]);
-    expect(ranked).toEqual([
+    expect(ranked.entries).toEqual([
       { command: 'git status', count: 3 },
       { command: 'docker ps', count: 2 },
       { command: 'make test', count: 1 },
@@ -62,13 +62,27 @@ describe('rankHistory', () => {
   });
 
   it('breaks ties in favor of the most recent command', () => {
-    const ranked = rankHistory(['a b', 'c d']);
-    expect(ranked.map((e) => e.command)).toEqual(['c d', 'a b']);
+    const { entries } = rankHistory(['a b', 'c d']);
+    expect(entries.map((e) => e.command)).toEqual(['c d', 'a b']);
   });
 
   it('drops trivial bare commands but keeps them with arguments', () => {
-    const ranked = rankHistory(['ls', 'cd', 'clear', 'ls -la', 'htop']);
-    expect(ranked.map((e) => e.command).sort()).toEqual(['htop', 'ls -la']);
+    const { entries } = rankHistory(['ls', 'cd', 'clear', 'ls -la', 'htop']);
+    expect(entries.map((e) => e.command).sort()).toEqual(['htop', 'ls -la']);
+  });
+
+  it('leaves out commands with secrets and counts them once each', () => {
+    const { entries, skippedSecrets } = rankHistory([
+      'export API_KEY=abc123',
+      'git status',
+      'export API_KEY=abc123',
+      'export API_KEY=$(pass show api)',
+    ]);
+    expect(entries.map((e) => e.command)).toEqual([
+      'export API_KEY=$(pass show api)',
+      'git status',
+    ]);
+    expect(skippedSecrets).toBe(1);
   });
 });
 

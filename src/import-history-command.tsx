@@ -44,7 +44,16 @@ export default function Command() {
           loadHistory(paths),
           getAllCommands(),
         ]);
-        setRanked(rankHistory(history.commands));
+        const { entries: rankedEntries, skippedSecrets } = rankHistory(
+          history.commands
+        );
+        setRanked(rankedEntries);
+        if (skippedSecrets > 0) {
+          await showToast({
+            style: Toast.Style.Success,
+            title: `Skipped ${skippedSecrets} commands with possible secrets`,
+          });
+        }
         setSources(history.sources);
         setSaved(new Set(existing.map((c) => c.command.trim())));
       } catch (error) {
