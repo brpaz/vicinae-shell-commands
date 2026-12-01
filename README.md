@@ -62,6 +62,7 @@ The extension will be installed in Vicinae's extension directory.
 4. Or press **Ctrl+C** to copy to clipboard only
 
 **Commands with variables:**
+
 - If a command contains variables (e.g., `{{user}}`), a form will appear
 - Fill in the variable values
 - Submit to paste/copy the final command
@@ -107,6 +108,7 @@ git commit -m "{{type=feat|fix|docs|style|refactor}}: {{message}}"
 #### Date/Time Variables (Auto-Generated)
 
 **Current Timestamp** (`@now`)
+
 ```bash
 backup-{{timestamp=@now}}.tar.gz
 # Generates: backup-2026-01-04T17-30-45.tar.gz
@@ -114,6 +116,7 @@ backup-{{timestamp=@now}}.tar.gz
 ```
 
 **Current Date** (`@today`)
+
 ```bash
 log-{{date=@today}}.txt
 # Generates: log-2026-01-04.txt
@@ -121,6 +124,7 @@ log-{{date=@today}}.txt
 ```
 
 **Compact Date** (`@date`)
+
 ```bash
 report-{{date=@date}}.pdf
 # Generates: report-20260104.pdf
@@ -128,6 +132,7 @@ report-{{date=@date}}.pdf
 ```
 
 **Current Time** (`@time`)
+
 ```bash
 snapshot-{{time=@time}}.jpg
 # Generates: snapshot-173045.jpg
@@ -137,6 +142,7 @@ snapshot-{{time=@time}}.jpg
 #### File & Directory Pickers
 
 **File Picker** (`@file`)
+
 ```bash
 cat {{source=@file}} | grep "error"
 # Opens native file picker dialog
@@ -144,6 +150,7 @@ cat {{source=@file}} | grep "error"
 ```
 
 **Directory Picker** (`@directory`)
+
 ```bash
 rsync -avz source/ {{dest=@directory}}
 # Opens native directory picker dialog
@@ -167,63 +174,77 @@ rsync -avz source/ {{dest=@directory}}
 ### Real-World Examples
 
 **SSH with Defaults**
+
 ```bash
 ssh {{user=root}}@{{host}} -p {{port=22}}
 ```
 Form shows:
+
 - `user`: Text field (default: "root")
 - `host`: Text field (empty - required)
 - `port`: Text field (default: "22")
 
 **Docker with Environment Selection**
+
 ```bash
 docker run -e ENV={{env=development|staging|production}} {{image}}
 ```
 Form shows:
+
 - `env`: Dropdown (development, staging, production)
 - `image`: Text field (empty - required)
 
 **Timestamped Backup**
+
 ```bash
 tar -czf backup-{{name}}-{{date=@now}}.tar.gz {{source=@directory}}
 ```
 Form shows:
+
 - `name`: Text field (empty)
 - `date`: Text field (pre-filled with current timestamp, editable)
 - `source`: Directory picker
 
 **Git Commit Template**
+
 ```bash
 git commit -m "{{type=feat|fix|docs|style|refactor|test|chore}}: {{message}}"
 ```
 Form shows:
+
 - `type`: Dropdown (feat, fix, docs, style, refactor, test, chore)
 - `message`: Text field (empty - required)
 
 **File Processing Pipeline**
+
 ```bash
 convert {{input=@file}} -resize 800x600 {{output=@directory}}/thumb-{{date=@date}}.jpg
 ```
 Form shows:
+
 - `input`: File picker
 - `output`: Directory picker
 - `date`: Text field (pre-filled with compact date, editable)
 
 **Database Backup**
+
 ```bash
 mysqldump -u {{user=root}} -p{{password}} {{database}} > backup-{{database}}-{{date=@today}}.sql
 ```
 Form shows:
+
 - `user`: Text field (default: "root")
 - `password`: Text field (empty - consider this example only, passwords in commands are not recommended)
 - `database`: Text field (empty - used twice in command)
 - `date`: Text field (pre-filled with today's date)
 
 **Kubernetes Context Operations**
+
 ```bash
 kubectl {{action=get|describe|logs|delete}} {{resource=pod|deployment|service|configmap}} {{name}} -n {{namespace=default}}
 ```
 Form shows:
+
 - `action`: Dropdown (get, describe, logs, delete)
 - `resource`: Dropdown (pod, deployment, service, configmap)
 - `name`: Text field (empty - required)
@@ -274,6 +295,7 @@ The extension provides 4 commands accessible from Vicinae:
 ### Simple Commands (No Variables)
 
 **Git Commands**
+
 - Name: "Git Status Short"
   - Command: `git status --short`
   - Tags: git, status
@@ -283,6 +305,7 @@ The extension provides 4 commands accessible from Vicinae:
   - Tags: git, log, history
 
 **Docker Commands**
+
 - Name: "Docker List All Containers"
   - Command: `docker ps -a`
   - Tags: docker, containers
@@ -292,6 +315,7 @@ The extension provides 4 commands accessible from Vicinae:
   - Tags: docker, cleanup
 
 **System Commands**
+
 - Name: "Check Disk Space"
   - Command: `df -h`
   - Tags: system, disk
@@ -303,6 +327,7 @@ The extension provides 4 commands accessible from Vicinae:
 ### Commands with Variables
 
 **SSH Connection Templates**
+
 ```bash
 # Basic SSH
 ssh {{user}}@{{host}}
@@ -315,6 +340,7 @@ ssh -L {{local_port=8080}}:localhost:{{remote_port=80}} {{user}}@{{host}}
 ```
 
 **Docker Operations**
+
 ```bash
 # Run container with environment
 docker run -d --name {{name}} -e ENV={{env=dev|staging|prod}} -p {{port=8080}}:8080 {{image}}
@@ -327,6 +353,7 @@ docker inspect --format='{{format=.State.Status|.NetworkSettings.IPAddress}}' {{
 ```
 
 **Git Workflows**
+
 ```bash
 # Commit with type
 git commit -m "{{type=feat|fix|docs|style|refactor|test|chore}}: {{message}}"
@@ -339,6 +366,7 @@ git tag -a v{{version}} -m "Release {{version}} - {{date=@today}}"
 ```
 
 **File Operations**
+
 ```bash
 # Timestamped backup
 tar -czf backup-{{name}}-{{date=@now}}.tar.gz {{source=@directory}}
@@ -351,6 +379,7 @@ rsync -avz --progress {{source=@directory}} {{user=deploy}}@{{host}}:{{dest=/var
 ```
 
 **Database Operations**
+
 ```bash
 # Backup database
 mysqldump -u {{user=root}} {{database}} > backup-{{database}}-{{date=@today}}.sql
@@ -363,6 +392,7 @@ pg_dump -U {{user=postgres}} {{database}} -f backup-{{date=@now}}.sql
 ```
 
 **Kubernetes Commands**
+
 ```bash
 # Get resources
 kubectl {{action=get|describe}} {{resource=pods|deployments|services}} -n {{namespace=default}}
@@ -375,6 +405,7 @@ kubectl port-forward {{pod}} {{local_port=8080}}:{{remote_port=8080}} -n {{names
 ```
 
 **Image Processing**
+
 ```bash
 # Resize image
 convert {{input=@file}} -resize {{size=800x600}} {{output=@directory}}/resized-{{date=@time}}.jpg
@@ -384,6 +415,7 @@ for file in {{source=@directory}}/*.jpg; do convert "$file" -quality {{quality=8
 ```
 
 **Log Analysis**
+
 ```bash
 # Search logs
 grep -r "{{search_term}}" {{log_dir=@directory}} | grep "{{date=@today}}"
@@ -485,6 +517,7 @@ MIT
 ## Acknowledgements
 
 Built with:
+
 - [Vicinae](https://github.com/vicinaehq/vicinae) - The launcher framework
 - [React](https://react.dev/) - UI framework
 - [TypeScript](https://www.typescriptlang.org/) - Type safety
